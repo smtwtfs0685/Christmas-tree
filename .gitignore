@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+dist/
+*.tmp
+/public/hand/*.task
+/public/hand/*.tflite
+/public/hand/vision_bundle.mjs
+/public/hand/wasm/

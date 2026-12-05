@@ -1,0 +1,12 @@
+Winter Wish uses Google MediaPipe Tasks Vision 0.10.21, Copyright Google LLC.
+MediaPipe project: https://github.com/google-ai-edge/mediapipe
+Tasks Vision package: https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.21
+License: Apache License, Version 2.0. See Apache-2.0.txt.
+
+Hand Landmarker (float16, version 1) is published by Google.
+Model: https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+Documentation: https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker
+
+BlazeFace (short range, float16, version 1) is published by Google.
+Model: https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite
+Documentation: https://developers.google.com/edge/mediapipe/solutions/vision/face_detector

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071410">
+  <meta name="description" content="用星光、照片和祝福装扮自己的圣诞树。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>圣诞树</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2c.7 6 3.4 9 10 10-6.6 1-9.3 4-10 10-1-6-3.8-9-10-10 6.2-1 9-4 10-10Z"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+    <symbol id="i-quality" viewBox="0 0 24 24"><path d="M4 19v-4m5 4v-8m6 8V8m5 11V4"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m3 17 5-4 4 3 4-5 5 5"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l5-1L21 7a2 2 0 0 0-4-4L5 15l-1 5Zm8 0h8"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><path d="m12 2-5 7h3l-5 5h3l-5 5h18l-5-5h3l-5-5h3l-5-7Zm0 17v3"/></symbol>
+    <symbol id="i-scatter" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3m0-14-3 3m-8 8-3 3"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-2 2-2 5 0 7l8 8 8-8c2-2 2-5 0-7Z"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 8a8 8 0 1 0 0 8m0-12v4h-4"/></symbol>
+    <symbol id="i-shutter" viewBox="0 0 24 24"><path d="M8 6 9.5 4h5L16 6h4a1 1 0 0 1 1 1v12H3V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="12.5" r="3.3"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  </svg>
+
+  <div class="shell" id="shell">
+    <div class="sky" aria-hidden="true"></div>
+    <header class="bar">
+      <div class="brand"><span class="brand-icon"><svg><use href="#i-star"/></svg></span><span class="brand-name">CHRISTMAS TREE</span></div>
+      <div class="bar-actions">
+        <button class="camera-button" id="camera-button" type="button" aria-haspopup="dialog"><svg><use href="#i-camera"/></svg><span>手势模式</span></button>
+        <button class="icon-button quality-button" id="quality" type="button" aria-label="粒子画质" title="粒子画质" aria-haspopup="dialog"><svg><use href="#i-quality"/></svg><span>画质</span></button>
+        <button class="icon-button" id="quiet" type="button" aria-label="进入纯净观赏" title="纯净观赏"><svg><use href="#i-full"/></svg></button>
+      </div>
+    </header>
+
+    <main class="experience">
+      <section class="intro" aria-labelledby="title">
+        <p class="eyebrow"><svg><use href="#i-star"/></svg> 给你的一棵圣诞树</p>
+        <h1 id="title">圣诞<span>树</span></h1>
+        <p class="dedication" id="dedication" hidden></p>
+        <p class="description">把喜欢的照片挂上树，把想说的话留给冬夜。</p>
+        <div class="primary-actions">
+          <button class="button gold" id="open-booth" type="button"><svg><use href="#i-shutter"/></svg>和树合照</button>
+          <button class="button outline" id="open-album" type="button"><svg><use href="#i-photo"/></svg>挂上照片<span id="photo-count" class="count" hidden></span></button>
+          <button class="button outline" id="edit-wish" type="button"><svg><use href="#i-pen"/></svg>写心愿</button>
+        </div>
+      </section>
+
+      <section class="art" id="art" aria-label="互动粒子圣诞树">
+        <canvas id="scene" tabindex="0" aria-label="圣诞树，方向键旋转，空格切换聚合和飘散"></canvas>
+        <div class="ornaments" id="ornaments"></div>
+        <div class="wish-card" id="wish-card" role="status" hidden>
+          <svg><use href="#i-heart"/></svg>
+          <p id="wish-text"></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="stage-actions" role="group" aria-label="装饰圣诞树">
+        <button id="light-tree" type="button"><svg><use href="#i-star"/></svg>点亮树</button>
+        <button id="decorate-tree" type="button"><svg><use href="#i-scatter"/></svg>撒彩灯</button>
+      </div>
+      <div class="modes" role="group" aria-label="切换圣诞树状态">
+        <button id="gather" type="button" aria-pressed="true"><svg><use href="#i-tree"/></svg> 聚成树</button>
+        <button id="scatter" type="button" aria-pressed="false"><svg><use href="#i-scatter"/></svg> 散成光</button>
+      </div>
+      <div class="footer-end">
+        <div class="themes" role="group" aria-label="圣诞树颜色">
+          <button type="button" data-theme-choice="green" aria-label="松针绿" title="松针绿"></button>
+          <button type="button" data-theme-choice="pink" aria-label="蔷薇粉" title="蔷薇粉"></button>
+          <button type="button" data-theme-choice="blue" aria-label="冰晶蓝" title="冰晶蓝"></button>
+          <button type="button" data-theme-choice="gold" aria-label="星光金" title="星光金"></button>
+          <button type="button" data-theme-choice="white" aria-label="纯白" title="纯白"></button>
+        </div>
+      </div>
+    </footer>
+    <button class="exit-quiet button outline" id="exit-quiet" type="button" hidden><svg><use href="#i-close"/></svg> 退出观赏</button>
+    <aside class="camera-preview" id="camera-preview" aria-label="摄像头预览" hidden>
+      <video id="video" muted playsinline></video>
+      <canvas id="hand-overlay" width="320" height="240" aria-hidden="true"></canvas>
+      <div><span id="camera-status" role="status">准备摄像头…</span><button class="icon-button" id="stop-camera" type="button" aria-label="关闭摄像头"><svg><use href="#i-close"/></svg></button></div>
+    </aside>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </div>
+
+  <dialog id="quality-dialog" aria-labelledby="quality-title">
+    <div class="dialog-heading"><h2 id="quality-title">粒子画质</h2><button class="icon-button close-dialog" type="button" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+    <div class="quality-options" role="group" aria-label="画质档位">
+      <button class="button outline" type="button" data-quality="auto">自动</button>
+      <button class="button outline" type="button" data-quality="high">高清</button>
+      <button class="button outline" type="button" data-quality="ultra">极致</button>
+    </div>
+    <p class="dialog-note quality-status" id="quality-status" role="status"></p>
+  </dialog>
+
+  <dialog id="wish-dialog" aria-labelledby="wish-title">
+    <div class="dialog-heading"><h2 id="wish-title">写下心愿</h2><button class="icon-button close-dialog" type="button" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+    <form id="wish-form">
+      <label for="recipient">送给</label>
+      <input id="recipient" maxlength="24" placeholder="对方的名字" autocomplete="off">
+      <label for="message">祝福</label>
+      <textarea id="message" maxlength="160" rows="4" placeholder="愿你在冬夜，也能遇见一点温暖。"></textarea>
+      <div class="dialog-actions"><button class="button gold" type="submit"><svg><use href="#i-heart"/></svg> 保存心愿</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="album-dialog" aria-labelledby="album-title">
+    <div class="dialog-heading"><h2 id="album-title">树上的照片</h2><button class="icon-button close-dialog" type="button" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+    <p class="dialog-note">最多挂 24 张。树上会轮换展示，全部照片可在相册里翻看。</p>
+    <input id="files" type="file" accept="image/*" multiple hidden>
+    <div id="album-list" class="album-list"></div>
+    <div class="dialog-actions"><button class="button outline" id="view-album" type="button" hidden>查看相册</button><button class="button gold" id="choose-photos" type="button"><svg><use href="#i-photo"/></svg> 选择照片</button></div>
+  </dialog>
+
+  <dialog id="photo-dialog" class="photo-dialog" aria-label="照片大图">
+    <button class="icon-button close-dialog" type="button" aria-label="关闭照片"><svg><use href="#i-close"/></svg></button>
+    <figure class="photo-print">
+      <img id="photo-large" alt="挂在圣诞树上的照片">
+      <figcaption>Merry Christmas</figcaption>
+    </figure>
+    <div class="photo-navigation" role="group" aria-label="切换照片">
+      <button class="icon-button" id="previous-photo" type="button" aria-label="上一张"><svg><use href="#i-back"/></svg></button>
+      <span id="photo-position" aria-live="polite"></span>
+      <button class="icon-button" id="next-photo" type="button" aria-label="下一张"><svg><use href="#i-next"/></svg></button>
+    </div>
+  </dialog>
+
+  <dialog id="camera-dialog" aria-labelledby="camera-title">
+    <div class="dialog-heading"><h2 id="camera-title">用手势控制星光</h2><button class="icon-button close-dialog" type="button" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+    <p class="dialog-note">左手、右手都可以。请把一整只手放进预览框。</p>
+    <dl class="gesture-list">
+      <div class="gesture-primary"><dt>张开手掌</dt><dd>散成星光</dd></div>
+      <div class="gesture-primary"><dt>握拳</dt><dd>聚回圣诞树</dd></div>
+      <div><dt>竖起食指</dt><dd>点亮圣诞树</dd></div>
+      <div><dt>拇指食指捏合</dt><dd>撒彩灯，散开时翻照片</dd></div>
+      <div><dt>移动手掌</dt><dd>让星光跟着移动</dd></div>
+      <div><dt>比个 V</dt><dd>打开合照</dd></div>
+      <div><dt>合照时张开手掌</dt><dd>开始 5 秒倒计时</dd></div>
+      <div><dt>比个 OK</dt><dd>星光里出现祝福</dd></div>
+    </dl>
+    <div class="dialog-actions"><button class="button gold" id="enable-camera" type="button"><svg><use href="#i-camera"/></svg> 开启摄像头</button></div>
+  </dialog>
+
+  <dialog id="booth-dialog" class="booth-dialog" aria-labelledby="booth-title">
+    <div class="dialog-heading"><h2 id="booth-title">和圣诞树合照</h2><button class="icon-button close-dialog" type="button" aria-label="关闭合照"><svg><use href="#i-close"/></svg></button></div>
+    <div class="booth-camera" id="booth-camera">
+      <div class="booth-stage">
+        <canvas id="booth-frame" width="480" height="390" aria-label="合照预览，可拖动贴纸"></canvas>
+        <span class="countdown" id="booth-countdown" role="status" hidden></span>
+      </div>
+      <p id="booth-status" class="booth-status" role="status"></p>
+      <div class="booth-options" role="group" aria-label="画幅和来源">
+        <button type="button" data-aspect="landscape" aria-pressed="true">横版 4:3</button>
+        <button type="button" data-aspect="portrait" aria-pressed="false">竖版 3:4</button>
+        <button type="button" id="booth-source">选本地照片</button>
+        <button type="button" id="booth-use-camera" hidden>启用摄像头</button>
+        <input type="file" id="booth-file" accept="image/*" hidden>
+      </div>
+      <div class="booth-options" id="booth-filters" role="group" aria-label="滤镜"></div>
+      <div class="booth-options stickers" id="booth-stickers" role="group" aria-label="节日贴纸"></div>
+      <div class="booth-tools">
+        <button type="button" id="booth-clear" class="booth-text">清空贴纸</button>
+        <label for="sticker-size">贴纸大小</label><input type="range" id="sticker-size" min="8" max="28" value="13">
+        <button type="button" id="booth-hat" class="booth-text" aria-pressed="false">自动圣诞帽</button>
+      </div>
+      <div class="booth-shutter"><button id="booth-capture" class="button gold" type="button" disabled><svg><use href="#i-shutter"/></svg> 5 秒拍照</button></div>
+    </div>
+    <div id="booth-result" hidden>
+      <img id="booth-photo" alt="生成的圣诞树合照">
+      <p id="booth-result-status" class="booth-status" role="status"></p>
+      <div class="booth-result-actions">
+        <button type="button" class="button gold" id="booth-save">保存照片</button>
+        <button type="button" class="button outline" id="booth-hang">挂到树上</button>
+        <button type="button" class="button outline" id="booth-share">分享</button>
+        <button type="button" class="button outline" id="booth-retake">重拍</button>
+      </div>
+    </div>
+  </dialog>
+
+</body>
+</html>
