@@ -276,6 +276,14 @@ export function createBooth(video, { requestCamera, stopCamera, onEnter, onExit,
 
   async function saveOrShare(action) {
     if (!photo) return;
+    const nativePhoto = window.webkit?.messageHandlers?.christmasPhoto;
+    if (nativePhoto) {
+      const reader = new FileReader();
+      reader.onload = () => nativePhoto.postMessage({ action, data: reader.result });
+      reader.onerror = () => { $('booth-result-status').textContent = '无法读取合照，请重试'; };
+      reader.readAsDataURL(photo);
+      return;
+    }
     const filename = `圣诞树合照-${new Date().toISOString().slice(0, 10)}.jpg`;
     const file = new File([photo], filename, { type: 'image/jpeg' });
     const share = { files: [file], title: '圣诞树合照' };

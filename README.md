@@ -1,40 +1,18 @@
 # 圣诞树 · Christmas Tree
 
-一棵在浏览器里运行的粒子圣诞树。可以换颜色、写祝福、把照片挂上树，也可以用摄像头做手势或制作节日合照。普通观赏、题字和相册都可以用鼠标操作。
+一棵可以装到 Mac 上的粒子圣诞树。可以换颜色、写祝福、把照片挂上树，也可以用摄像头做手势或制作节日合照。普通观赏、题字和相册都可以用鼠标操作。
 
-## 在 Mac 上打开
+## 在 Mac 上安装
 
-### 1. 安装 Node.js
+**[下载 macOS 安装包（v1.3.2）](https://github.com/smtwtfs0685/Christmas-tree/releases/download/v1.3.2/christmas-tree-macos-1.3.2.pkg)** · [查看 Release 和 SHA-256 校验文件](https://github.com/smtwtfs0685/Christmas-tree/releases/tag/v1.3.2)
 
-从 [Node.js 官方下载页](https://nodejs.org/en/download) 安装 **Node.js 22 或更新版本**。M 系列 Mac 在下载页面选择 **macOS · ARM64**。安装后打开「终端」，用 `node -v` 确认能显示版本号。
+1. 下载并打开 `christmas-tree-macos-1.3.2.pkg`，按「安装器」的提示完成安装。
+2. 在访达的「应用程序」中打开 **圣诞树**。
+3. 如果要用手势，点 **手势模式**，按 macOS 提示允许圣诞树访问摄像头。
 
-### 2. 下载并解压
+需要 macOS 12.3 或更新版本。安装包支持 M 系列和 Intel 芯片，已包含全部网页资源和手势模型，运行时无需 Node.js。
 
-| 下载方式 | 适合谁 | 启动前需要做什么 |
-| --- | --- | --- |
-| [直接下载离线包](https://github.com/smtwtfs0685/Christmas-tree/releases/download/v1.3.1/christmas-tree-web-1.3.1.zip) | 只想使用，或需要断网使用 | 下载 ZIP 后解压，找到 `server.js`。包内已带手势和自动圣诞帽所需的模型。如需查看版本和校验值，请打开 [Releases](https://github.com/smtwtfs0685/Christmas-tree/releases)。 |
-| [源码 ZIP](https://github.com/smtwtfs0685/Christmas-tree/archive/refs/heads/main.zip) | 想改代码，或想直接下载源码 | 解压后，在项目目录执行一次 `node scripts/prepare-assets.js`，联网下载并校验模型。 |
-
-如果已经在用 Git，也可以直接克隆源码。
-
-```bash
-git clone https://github.com/smtwtfs0685/Christmas-tree.git
-cd Christmas-tree
-node scripts/prepare-assets.js
-```
-
-### 3. 启动网页
-
-1. 在终端输入 `cd`，加一个空格，把**含有 `server.js` 的文件夹**从访达拖进终端，再按回车。
-2. 运行下面这条命令。
-
-   ```bash
-   node server.js
-   ```
-
-3. 看到 **圣诞树已启动** 后，在同一台电脑的浏览器打开 **[http://127.0.0.1:5173/](http://127.0.0.1:5173/)**。使用时保持终端窗口开启。用完按 `Ctrl+C` 关闭本地服务。
-
-如果只想看树、写祝福或挂照片，可直接启动，之后再准备手势资源。从源码运行时，也可以用 `npm start` 一次完成资源准备和启动，无需先执行 `npm install`。
+这份安装包未使用 Developer ID 签名，也未通过 Apple 公证。macOS 可能在打开时提示无法验证或拦截安装。见 [Apple 关于打开下载软件的说明](https://support.apple.com/zh-cn/102445)。
 
 ## 怎么玩
 
@@ -48,7 +26,7 @@ node scripts/prepare-assets.js
 
 ### 用摄像头做手势
 
-点右上角 **手势模式** → **开启摄像头**，在浏览器里允许访问摄像头。等预览出现，把一整只手放进画面，左手和右手都可以。
+点右上角 **手势模式** → **开启摄像头**，按应用或浏览器的提示允许访问摄像头。等预览出现，把一整只手放进画面，左手和右手都可以。
 
 | 手势 | 效果 |
 | --- | --- |
@@ -59,7 +37,7 @@ node scripts/prepare-assets.js
 | 比 OK | 显示祝福 |
 | 比 V | 打开合照 |
 
-可以在预览里点 **关闭摄像头**。切换到其他标签页时，摄像头会暂停，回到页面后可手动开启。
+可以在预览里点 **关闭摄像头**。页面切到后台时，摄像头会暂停，回来后可手动开启。
 
 ### 和圣诞树合照
 
@@ -71,22 +49,30 @@ node scripts/prepare-assets.js
 
 | 现象 | 怎么处理 |
 | --- | --- |
-| 终端显示 `command not found: node` | 安装 Node.js 后重新打开终端，再执行 `node -v`。 |
-| 提示找不到 `server.js` | 用 `ls` 确认当前目录里有 `server.js`。如果解压后多了一层 `christmas-tree-web` 文件夹，请先进入那一层。 |
-| 网页打不开，或直接双击网页后功能异常 | 先在终端运行 `node server.js`，等提示启动成功，再访问终端打印的 `http://127.0.0.1:端口/`。 |
-| 提示端口被占用 | 在 Mac 上运行 `PORT=5174 node server.js`，再打开 [http://127.0.0.1:5174/](http://127.0.0.1:5174/)。要找回旧相册，请用原来的端口。 |
-| 相机画面有了，但手势识别用不了 | 如果下载的是源码，在项目目录联网运行 `node scripts/prepare-assets.js`，刷新网页后重新开启手势模式。准备资源时如遇网络错误，可以改用离线包。 |
-| 摄像头被拒绝或没有画面 | 检查浏览器对当前本机网址的摄像头权限，再到 Mac 的 **系统设置 → 隐私与安全 → 摄像头** 检查浏览器权限。合照也可用本地照片。见 [Apple 摄像头权限说明](https://support.apple.com/zh-cn/guide/mac-help/mchlf6d108da/mac) 或 [Chrome 摄像头权限说明](https://support.google.com/chrome/answer/2693767?hl=zh-Hans)。 |
-| 动画卡顿 | 打开右上角的 **粒子画质**，选择 **自动**，或关闭其他占用图形资源的页面。 |
+| 下载页有多个文件 | 双击 `.pkg` 安装。`.pkg.sha256` 用于校验下载文件，Source code 是给开发者的。 |
+| 安装器提示 Apple 无法验证 | 当前安装包未公证。参见 [Apple 的软件验证说明](https://support.apple.com/zh-cn/102445)。 |
+| 摄像头被拒绝或没有画面 | 到 Mac 的 **系统设置 → 隐私与安全 → 摄像头** 检查「圣诞树」的权限。使用网页版时，检查浏览器和站点的摄像头权限。合照也可使用本地照片。 |
+| 手势不稳定 | 保持光线充足，把整只手放入预览画面。可先用鼠标操作粒子和相册。 |
+| 动画卡顿 | 打开右上角的 **粒子画质**，选择 **自动**。 |
 
-## 本地数据与隐私
+照片和摄像头画面在本机处理。题字、主题和相册存放在当前应用或浏览器的本地存储中，桌面版与网页版各自保存。需要保留的合照可以先下载。
 
-网页在浏览器内处理照片和摄像头画面。本地服务只监听 `127.0.0.1`。题字、主题和相册保存在当前浏览器的站点数据中。继续使用同一个浏览器和网页地址，就能访问之前的数据。清除站点数据会删除这些记录，需要保留的合照请先下载。
+## 从源码运行或构建
 
-## 开发与许可
+需要 [Node.js](https://nodejs.org/en/download) 22 或更新版本。克隆仓库后运行以下命令，再打开 [http://127.0.0.1:5173/](http://127.0.0.1:5173/)。
 
-- `public/` 包含界面、粒子渲染、手势和合照代码。
-- `server.js` 是本地静态服务。`scripts/` 负责准备资源，`tests/` 包含 HTTP 和资源访问测试。
-- 在项目目录运行 `node --test`。GitHub Actions 会自动运行测试并打包离线版。
+```bash
+git clone https://github.com/smtwtfs0685/Christmas-tree.git
+cd Christmas-tree
+node scripts/prepare-assets.js
+node server.js
+```
+
+- 本地服务只监听 `127.0.0.1`。使用时保留终端窗口，退出时按 `Ctrl+C`。端口冲突时可运行 `PORT=5174 node server.js`，再访问 [5174 端口](http://127.0.0.1:5174/)。
+- 资源准备脚本联网获取固定版本的 MediaPipe 模型并检查 SHA-256。只想预览粒子、题字和相册时，可以跳过准备脚本。
+- 运行 `node --test` 验证网页服务。安装 Xcode 或对应命令行工具后，在 macOS 上运行 `bash scripts/package-macos.sh`，生成 `dist/` 下的通用 `.pkg`。
+- `public/` 是共享网页资源，`macos/` 是桌面应用，`scripts/` 包含资源准备和打包脚本，`tests/` 是网页服务测试。
+
+## 来源与许可
 
 交互参考 [Mzying022/christmas-tree](https://github.com/Mzying022/christmas-tree)。网页版使用 [MIT 许可证](LICENSE)。MediaPipe 和模型来源见 [第三方说明](public/hand/THIRD_PARTY.txt)。

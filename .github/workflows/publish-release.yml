@@ -1,4 +1,4 @@
-name: Publish offline package
+name: Publish macOS installer
 
 on:
   push:
@@ -9,12 +9,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: publish-offline-package
+  group: publish-macos-installer
   cancel-in-progress: false
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: macos-15
     timeout-minutes: 10
     outputs:
       tag: ${{ steps.version.outputs.tag }}
@@ -39,29 +39,21 @@ jobs:
           printf 'tag=%s\nversion=%s\n' "$tag" "$version" >> "$GITHUB_OUTPUT"
         env:
           GITHUB_EVENT_BEFORE: ${{ github.event.before }}
-      - name: Test and prepare offline assets
+      - name: Test the web version
         if: steps.version.outputs.tag != ''
-        run: |
-          node --test
-          node scripts/prepare-assets.js
-      - name: Build and check the release package
+        run: node --test
+      - name: Build and validate the universal installer
         if: steps.version.outputs.tag != ''
         env:
-          VERSION: ${{ steps.version.outputs.version }}
           TAG: ${{ steps.version.outputs.tag }}
         shell: bash
         run: |
-          bundle="christmas-tree-web-$VERSION.zip"
-          mkdir -p staging/christmas-tree-web release
-          cp -R public scripts tests server.js package.json README.md LICENSE staging/christmas-tree-web/
-          (cd staging && zip -Xqr "../release/$bundle" christmas-tree-web)
-          unzip -tq "release/$bundle"
-          (cd release && sha256sum "$bundle" > "$bundle.sha256" && sha256sum -c "$bundle.sha256")
+          bash scripts/package-macos.sh release
           cp "releases/$TAG.md" release/notes.md
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: steps.version.outputs.tag != ''
         with:
-          name: offline-release
+          name: macos-installer
           path: release/
           if-no-files-found: error
 
@@ -75,7 +67,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: offline-release
+          name: macos-installer
           path: release
       - name: Verify and publish on GitHub Releases
         env:
@@ -85,8 +77,8 @@ jobs:
           VERSION: ${{ needs.build.outputs.version }}
         shell: bash
         run: |
-          bundle="christmas-tree-web-$VERSION.zip"
+          bundle="christmas-tree-macos-$VERSION.pkg"
           cd release
           sha256sum -c "$bundle.sha256"
           gh release create "$TAG" "$bundle" "$bundle.sha256" \
-            --target "$GITHUB_SHA" --title "圣诞树 $TAG · 网页版离线包" --notes-file notes.md
+            --target "$GITHUB_SHA" --title "圣诞树 $TAG · macOS 安装包" --notes-file notes.md
