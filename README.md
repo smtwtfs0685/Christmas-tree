@@ -12,7 +12,7 @@
 
 | 下载方式 | 适合谁 | 启动前需要做什么 |
 | --- | --- | --- |
-| [离线包](https://github.com/smtwtfs0685/Christmas-tree/actions/workflows/verify.yml) | 只想使用，或需要断网使用 | 登录 GitHub，打开最近一次成功的 **Verify web app**，在页面底部的 **Artifacts** 下载 **christmas-tree-web**。解压，直到看到 `server.js`。包内已带手势和自动圣诞帽所需的模型。 |
+| [直接下载离线包](https://github.com/smtwtfs0685/Christmas-tree/releases/download/v1.3.1/christmas-tree-web-1.3.1.zip) | 只想使用，或需要断网使用 | 下载 ZIP 后解压，找到 `server.js`。包内已带手势和自动圣诞帽所需的模型。如需查看版本和校验值，请打开 [Releases](https://github.com/smtwtfs0685/Christmas-tree/releases)。 |
 | [源码 ZIP](https://github.com/smtwtfs0685/Christmas-tree/archive/refs/heads/main.zip) | 想改代码，或想直接下载源码 | 解压后，在项目目录执行一次 `node scripts/prepare-assets.js`，联网下载并校验模型。 |
 
 如果已经在用 Git，也可以直接克隆源码。
@@ -72,7 +72,7 @@ node scripts/prepare-assets.js
 | 现象 | 怎么处理 |
 | --- | --- |
 | 终端显示 `command not found: node` | 安装 Node.js 后重新打开终端，再执行 `node -v`。 |
-| 提示找不到 `server.js` | 用 `ls` 确认当前目录里有 `server.js`。下载 GitHub 的离线包时，可能需要解压外层下载包和里面的 ZIP。 |
+| 提示找不到 `server.js` | 用 `ls` 确认当前目录里有 `server.js`。如果解压后多了一层 `christmas-tree-web` 文件夹，请先进入那一层。 |
 | 网页打不开，或直接双击网页后功能异常 | 先在终端运行 `node server.js`，等提示启动成功，再访问终端打印的 `http://127.0.0.1:端口/`。 |
 | 提示端口被占用 | 在 Mac 上运行 `PORT=5174 node server.js`，再打开 [http://127.0.0.1:5174/](http://127.0.0.1:5174/)。要找回旧相册，请用原来的端口。 |
 | 相机画面有了，但手势识别用不了 | 如果下载的是源码，在项目目录联网运行 `node scripts/prepare-assets.js`，刷新网页后重新开启手势模式。准备资源时如遇网络错误，可以改用离线包。 |

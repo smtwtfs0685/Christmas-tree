@@ -1,0 +1,92 @@
+name: Publish offline package
+
+on:
+  push:
+    branches: [main]
+    paths: ['releases/v*.md']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-offline-package
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate release version and notes
+        id: version
+        shell: bash
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          # Publish only when the note for the current version is added.
+          if ! git diff --name-only --diff-filter=A "$GITHUB_EVENT_BEFORE" "$GITHUB_SHA" -- "releases/$tag.md" | grep -Fx "releases/$tag.md"; then
+            echo "No new release note for $tag."
+            exit 0
+          fi
+          printf 'tag=%s\nversion=%s\n' "$tag" "$version" >> "$GITHUB_OUTPUT"
+        env:
+          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
+      - name: Test and prepare offline assets
+        if: steps.version.outputs.tag != ''
+        run: |
+          node --test
+          node scripts/prepare-assets.js
+      - name: Build and check the release package
+        if: steps.version.outputs.tag != ''
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        shell: bash
+        run: |
+          bundle="christmas-tree-web-$VERSION.zip"
+          mkdir -p staging/christmas-tree-web release
+          cp -R public scripts tests server.js package.json README.md LICENSE staging/christmas-tree-web/
+          (cd staging && zip -Xqr "../release/$bundle" christmas-tree-web)
+          unzip -tq "release/$bundle"
+          (cd release && sha256sum "$bundle" > "$bundle.sha256" && sha256sum -c "$bundle.sha256")
+          cp "releases/$TAG.md" release/notes.md
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: steps.version.outputs.tag != ''
+        with:
+          name: offline-release
+          path: release/
+          if-no-files-found: error
+
+  publish:
+    if: needs.build.outputs.tag != ''
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: offline-release
+          path: release
+      - name: Verify and publish on GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
+          VERSION: ${{ needs.build.outputs.version }}
+        shell: bash
+        run: |
+          bundle="christmas-tree-web-$VERSION.zip"
+          cd release
+          sha256sum -c "$bundle.sha256"
+          gh release create "$TAG" "$bundle" "$bundle.sha256" \
+            --target "$GITHUB_SHA" --title "圣诞树 $TAG · 网页版离线包" --notes-file notes.md
