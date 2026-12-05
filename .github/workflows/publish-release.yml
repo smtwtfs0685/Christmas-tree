@@ -19,6 +19,7 @@ jobs:
     outputs:
       tag: ${{ steps.version.outputs.tag }}
       version: ${{ steps.version.outputs.version }}
+      mode: ${{ steps.version.outputs.mode }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -31,24 +32,28 @@ jobs:
           version="$(node -p "require('./package.json').version")"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           tag="v$version"
-          # Publish only when the note for the current version is added.
-          if ! git diff --name-only --diff-filter=A "$GITHUB_EVENT_BEFORE" "$GITHUB_SHA" -- "releases/$tag.md" | grep -Fx "releases/$tag.md"; then
-            echo "No new release note for $tag."
-            exit 0
-          fi
-          printf 'tag=%s\nversion=%s\n' "$tag" "$version" >> "$GITHUB_OUTPUT"
+          change="$(git diff --name-status --no-renames "$GITHUB_EVENT_BEFORE" "$GITHUB_SHA" -- "releases/$tag.md" | cut -f1)"
+          case "$change" in
+            A) mode=publish ;;
+            M) mode=notes ;;
+            *) echo "No release note to publish for $tag."; exit 0 ;;
+          esac
+          printf 'tag=%s\nversion=%s\nmode=%s\n' "$tag" "$version" "$mode" >> "$GITHUB_OUTPUT"
         env:
           GITHUB_EVENT_BEFORE: ${{ github.event.before }}
       - name: Test the web version
-        if: steps.version.outputs.tag != ''
+        if: steps.version.outputs.mode == 'publish'
         run: node --test
       - name: Build and validate the universal installer
+        if: steps.version.outputs.mode == 'publish'
+        run: bash scripts/package-macos.sh release
+      - name: Stage the release notes
         if: steps.version.outputs.tag != ''
         env:
           TAG: ${{ steps.version.outputs.tag }}
         shell: bash
         run: |
-          bash scripts/package-macos.sh release
+          mkdir -p release
           cp "releases/$TAG.md" release/notes.md
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: steps.version.outputs.tag != ''
@@ -75,10 +80,15 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.build.outputs.tag }}
           VERSION: ${{ needs.build.outputs.version }}
+          MODE: ${{ needs.build.outputs.mode }}
         shell: bash
         run: |
           bundle="christmas-tree-macos-$VERSION.pkg"
           cd release
+          if [[ "$MODE" == notes ]]; then
+            gh release edit "$TAG" --notes-file notes.md
+            exit 0
+          fi
           sha256sum -c "$bundle.sha256"
           gh release create "$TAG" "$bundle" "$bundle.sha256" \
             --target "$GITHUB_SHA" --title "圣诞树 $TAG · macOS 安装包" --notes-file notes.md
